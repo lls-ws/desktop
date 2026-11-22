@@ -40,6 +40,8 @@ user_clear()
 	
 	sudo update-grub
 	
+	df -h /dev/sd*
+	
 }
 
 apps_install()
@@ -65,6 +67,9 @@ swap_conf()
 
 swappiness_conf()
 {
+	
+	echo "Aumento virtual de RAM"
+	sudo apt install zram-config -y
 	
 	echo "Ajustar o Swappiness (Evitar lentidão no SSD):"
 	echo "vm.swappiness=10" | sudo tee /etc/sysctl.d/99-custom-swappiness.conf
@@ -106,7 +111,13 @@ apps_remove()
 	echo "Otimizar os Serviços de Inicialização (Systemd):"
 	sudo systemctl disable apport.service
 
-	echo "Se você usa Wi-Fi e não Bluetooth (Economiza RAM do adaptador):"
+	echo "Desativar o serviço de Wi-Fi (wpa_supplicant)"
+	sudo systemctl disable --now wpa_supplicant
+	
+	echo "Bloquear o rádio Wi-Fi via software (rfkill)"
+	sudo rfkill block wifi
+	
+	echo "Se não usa Bluetooth (Economiza RAM do adaptador):"
 	sudo systemctl disable bluetooth.service
 	
 	echo "Desativar switcheroo-control.service:"
@@ -114,6 +125,9 @@ apps_remove()
 	
 	echo "Desativar accounts-daemon.service:"
 	sudo systemctl disable --now accounts-daemon.service
+	
+	echo "Desativar Logs redundantes"
+	sudo systemctl disable --now rsyslog
 	
 	echo "Desativar motd-news.timer:"
 	sudo systemctl disable --now motd-news.timer
@@ -127,8 +141,14 @@ apps_remove()
 	echo "Remover Ferramentas e Compiladores de Desenvolvimento Redundantes:"
 	sudo apt purge -y gcc-13 gcc-13-base gcc-14 gcc-14-base cpp-13 cpp-14 tizenbrew-device-manager
 
-	echo "Remover Jogos:"
-	sudo apt purge -y 2048-qt
+	echo "Remover Aplicativos e Documentação Extras:"
+	sudo apt purge -y 2048-qt python3.14-doc jellyfin-web anydesk fonts-noto-cjk build-essential
+
+	echo "Remover Aplicativos de Testes e Icones antigos:"
+	sudo apt purge -y libpython3.14-testsuite linux-perf vim-runtime oxygen-icon-theme
+
+	echo "Remover drivers de impressora, suporte a modem e Bluetooth"
+	sudo apt purge -y openprinting-ppds modemmanager bluez libicu60
 
 	echo "Remover Aplicativos Gráficos Utilitários Não Listados:"
 	sudo apt purge -y xscreensaver xscreensaver-* onboard onboard-* transmission-common transmission-qt noblenote redshift redshift-qt
@@ -137,6 +157,24 @@ apps_remove()
 	sudo systemctl stop ssh.service openssh-server.service 2>/dev/null
 	sudo systemctl disable ssh.service openssh-server.service 2>/dev/null
 	sudo apt purge openssh-server -y
+
+	echo "Desativar e Remover Docker"
+	sudo systemctl stop docker docker.socket containerd
+	sudo apt purge -y docker-engine docker docker.io docker-ce docker-ce-cli docker-compose-plugin docker-buildx-plugin containerd containerd.io runc
+	sudo apt autoremove --purge -y
+	
+	echo "Apagar imagens, contêineres e configurações residuais"
+	sudo rm -rf /var/lib/docker
+	sudo rm -rf /var/lib/containerd
+	sudo rm -rf /etc/docker
+	rm -rf ~/.docker
+	
+	echo "Remover a rede virtual do Docker"
+	sudo ip link delete docker0 2>/dev/null
+
+	echo "Remover repositório oficial do Docker"
+	sudo rm -f /etc/apt/sources.list.d/docker.list
+	sudo rm -f /etc/apt/sources.list.d/anydesk-stable.list
 
 	echo "Desativar o Servidor NFS e Manter Apenas o Cliente:"
 	sudo systemctl disable nfs-server.service 2>/dev/null
@@ -162,6 +200,15 @@ apps_remove()
 
 	echo "Faxina Geral de Pacotes Órfãos e Cache (Crucial):"
 	sudo apt autoremove --purge -y && sudo apt clean
+	
+	echo "Gerando arquivos de log:"
+	df -h > ~/df.log && free -h > ~/free.log && ps -aux > ~/ps.log
+	
+	systemctl list-units --type=service --state=running > ~/services.log
+	
+	dpkg-query -Wf '${Installed-Size}\t${Package}\n' | sort -n | tail -n 30 | awk '{printf "%.1f MB\t%s\n", $1/1024, $2}' > ~/dpkg.log
+	
+	apt-mark showmanual | xargs dpkg-query -Wf '${Installed-Size}\t${Package}\n' 2>/dev/null | sort -rn | head -n 35 | awk '{printf "%.1f MB\t%s\n", $1/1024, $2}' > ~/apt-mark.log
 	
 }
 
