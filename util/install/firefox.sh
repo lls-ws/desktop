@@ -39,6 +39,7 @@ Types: deb
 URIs: https://packages.mozilla.org/apt
 Suites: mozilla
 Components: main
+Architectures: amd64
 Signed-By: /etc/apt/keyrings/packages.mozilla.org.asc
 EOF
 
