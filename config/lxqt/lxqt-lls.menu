@@ -18,7 +18,7 @@
 		<Include>
 			<Filename>google-chrome.desktop</Filename>
 			<Filename>geany.desktop</Filename>
-			<Filename>development.desktop</Filename>
+			<Filename>qterminal.desktop</Filename>
 		</Include>
 	</Menu> <!-- End LLS -->
 	
@@ -39,7 +39,7 @@
 		<Include>
 			<Filename>dell.desktop</Filename>
 			<Filename>funchal.desktop</Filename>
-			<Filename>qterminal.desktop</Filename>
+			<Filename>development.desktop</Filename>
 		</Include>
 	</Menu>
 	<!-- End Development Tools -->
@@ -50,6 +50,7 @@
 		<Directory>lxqt-office.directory</Directory>
 		<Include>
 			<Filename>io.github.Qalculate.qalculate-qt.desktop</Filename>
+			<Filename>featherpad.desktop</Filename>
 		</Include>
 	</Menu> <!-- End Office -->
 	

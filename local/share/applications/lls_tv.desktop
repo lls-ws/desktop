@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Name[pt_BR]=LLS TV
+GenericName[pt_BR]=Canais IPTV
+Comment[pt_BR]=FAST TV BR
+Keywords=multimedia;video;player;gtk;
+Categories=MultimediaVideo;Video;Player;GTK;
+Exec=mpv --fs --playlist=https://lls-ws.github.io/iptv/profiles/samsung/LLS_TV-samsung.m3u
+Terminal=false
+X-MultipleArgs=false
+Type=Application
+Icon=tv
+MimeType=application/m3u;
+StartupNotify=true
