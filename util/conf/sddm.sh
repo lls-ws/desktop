@@ -18,6 +18,21 @@ sddm_conf()
 	
 	util_show
 	
+	sddm_install
+	
+}
+
+sddm_install()
+{
+
+	echo "Install GraphicalEffects"
+
+	sudo apt install -y qml6-module-qt5compat-graphicaleffects qml6-module-qtquick-virtualkeyboard
+
+	echo "Test SDDM"
+
+	sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-slice
+	
 }
 
 FILE_SET="sddm.conf"
@@ -27,11 +42,14 @@ case "$1" in
 	conf)
 		sddm_conf
 		;;
+	install)
+		sddm_install
+		;;
 	show)
 		util_show
 		;;
 	*)
-		echo "Use: $0 {conf|show}"
+		echo "Use: $0 {conf|install|show}"
 		exit 1
 		;;
 esac
