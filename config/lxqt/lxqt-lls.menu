@@ -60,6 +60,7 @@
 		<Directory>lxqt-audio-video.directory</Directory>
 		<Include>
 			<Filename>audacious.desktop</Filename>
+			<Filename>lls_tv.desktop</Filename>
 		</Include>
 	</Menu> <!-- End Multimedia -->
 
